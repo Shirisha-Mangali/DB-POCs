@@ -1,0 +1,54 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Category {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
+  products Product[]
+}
+
+model Supply {
+  id       Int       @id @default(autoincrement())
+  name     String
+  contact  String?
+  products Product[]
+
+  @@map("Supplier")
+}
+
+model Product {
+  id         Int      @id @default(autoincrement())
+  name       String
+  sku        String   @unique
+  priceCents Int
+  inStock    Boolean  @default(true)
+  categoryId Int
+  supplierId Int
+  createdAt  DateTime @default(now())
+  brandId    Int?
+  brand      Brand?   @relation(fields: [brandId], references: [id])
+  category   Category @relation(fields: [categoryId], references: [id])
+  supplier   Supply   @relation(fields: [supplierId], references: [id])
+
+  @@map("Products")
+}
+
+model Brand {
+  id        Int       @id @default(autoincrement())
+  name      String
+  createdAt DateTime  @default(now())
+  products  Product[]
+}
+
+model public_Supply {
+  id      Int    @id @default(autoincrement())
+  name    String
+  contact String
+
+  @@map("Supply")
+}

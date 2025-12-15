@@ -1,0 +1,27 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: newdb
+    ports:
+      - "5000:5000"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  app:
+    build: .
+    ports:
+      - "5050:5050"
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/newdb?schema=public
+    depends_on:
+      - db
+    command: >
+      sh -c "npx prisma migrate deploy && node server.js"
+
+volumes:
+  db_data:
